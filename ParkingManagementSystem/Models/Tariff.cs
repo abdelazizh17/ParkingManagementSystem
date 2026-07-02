@@ -24,8 +24,18 @@ namespace ParkingManagementSystem.Models
         public decimal Calculate(TimeOnly from, TimeOnly to)
         {
 
+            var totalHour = (to - from).TotalHours;
+
+            if (totalHour <= 1)
+            {
+                return FirstHour;
+            }
+
+            decimal additionalHour = (decimal)totalHour - 1;
+            return FirstHour + (additionalHour * AdditionalHour);
+
         }
 
-            
+
     }
 }

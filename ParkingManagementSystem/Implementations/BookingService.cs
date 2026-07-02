@@ -20,12 +20,22 @@ namespace ParkingManagementSystem.Implementations
 
         public async Task<string> BookParkingAsync(string plateNumber, Guid siteId, DateTime from, DateTime to, string cardNumber)
         {
-            ValidateBooking(plateNumber, siteId, from, to);
 
-            var tariff = GetTariff(siteId);
-            var amount = tariff.Calculate(TimeOnly.FromDateTime(from), TimeOnly.FromDateTime(to));
+            var utcFrom = from.ToUniversalTime();
+            var utcTo = to.ToUniversalTime();
 
-            if(amount > 0)
+            var site = GetSite(siteId);
+
+            ValidateBooking(plateNumber, site.Id, utcFrom, utcTo);
+
+            var tariff = GetTariff(site.Id);
+
+            decimal amount = 0;
+
+            if (tariff != null)
+                amount = tariff.Calculate(TimeOnly.FromDateTime(utcFrom), TimeOnly.FromDateTime(utcTo));
+
+            if (amount > 0)
             {
                 var paymentResult = await _paymentService.ProcessPaymentAsync(cardNumber, amount);
                 if (!paymentResult.IsSuccessful)
@@ -33,8 +43,8 @@ namespace ParkingManagementSystem.Implementations
                     throw new Exception("Payment failed. Booking cannot be completed.");
                 }
             }
-            
-            var ticket=Ticket.Create(plateNumber,from,to,amount);
+
+            var ticket = Ticket.Create(plateNumber, utcFrom, utcTo, amount, site.Id, site.Lat, site.Long, tariff?.Id);
 
             await _database.SaveTicket(ticket);
 
@@ -51,14 +61,28 @@ namespace ParkingManagementSystem.Implementations
         private void ValidateBooking(string plateNumber, Guid siteId, DateTime from, DateTime to)
         {
 
-
+            if (string.IsNullOrWhiteSpace(plateNumber))
+                throw new ArgumentException("Please enter a plate number.", nameof(plateNumber));
+            if (from >= to)
+                throw new ArgumentException("The 'From' date just be earlier than the 'To' date.");
+            if (siteId == Guid.Empty)
+                throw new ArgumentException("A valid site must be selected.", nameof(siteId));
+            if (from < DateTime.UtcNow)
+                throw new ArgumentException("The booking start date cannot be in the past.");
+            if ((to - from).TotalHours > 24)
+                throw new ArgumentException("Sorry you cannot issue a ticket for more than 24 hours.");
 
         }
 
-        private Tariff GetTariff(Guid siteId)
+        private Tariff? GetTariff(Guid siteId)
         {
-            return _database.GetTariffs(null).FirstOrDefault(t => t.Site.Id == siteId)
-                ?? throw new Exception("Tariff not found for the specified site.");
+            return _database.GetTariffs(null).FirstOrDefault(t => t.Site.Id == siteId);
+        }
+
+        private Site GetSite(Guid siteId)
+        {
+            return _database.GetSites(null).FirstOrDefault(t => t.Id == siteId)
+                ?? throw new Exception("Site not found for the specified site.");
         }
 
     }
