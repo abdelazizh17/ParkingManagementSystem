@@ -9,7 +9,7 @@ namespace ParkingManagementSystem.Models
 {
     internal class Ticket
     {
-        public Ticket(Guid id, string plateNumber, DateTime from, DateTime to, decimal price, bool isExtend, Site site, Guid? tariffId)
+        public Ticket(Guid id, string plateNumber, DateTime from, DateTime to, decimal price, bool isExtend, Site site, Tariff? tariff) // add Tarrif model as input parameter
         {
             Id = id;
             PlateNumber = plateNumber;
@@ -18,7 +18,7 @@ namespace ParkingManagementSystem.Models
             Price = price;
             IsExtend = isExtend;
             Site = site;
-            TariffId = tariffId;
+            Tariff = tariff;
         }
 
         public Guid Id { get; private set; }
@@ -28,17 +28,17 @@ namespace ParkingManagementSystem.Models
         public decimal Price { get; private set; }
         public bool IsExtend { get; private set; }
         public Site Site { get; private set; }
-        public Guid? TariffId { get; set; }
+        public Tariff? Tariff { get; set; }
 
-        public static Ticket Create(string plateNumber, DateTime from, DateTime to, decimal price, Site site, Guid? tariffId)
+        public static Ticket Create(string plateNumber, DateTime from, DateTime to, decimal price, Site site, Tariff? tariff)
         {
-            return new Ticket(Guid.NewGuid(), plateNumber, from, to, price, false, site, tariffId);
+            return new Ticket(Guid.NewGuid(), plateNumber, from, to, price, false, site, tariff);
         }
-        public Ticket Extend(DateTime newTo, decimal additionalPrice)
+        public Ticket Extend(DateTime newTo, decimal additionalPrice,Tariff? tariff)
         {
             EnsureExtendable();
 
-            return new Ticket(this.Id, this.PlateNumber, this.To, newTo, additionalPrice, true, this.Site, this.TariffId);
+            return new Ticket(Guid.NewGuid(), this.PlateNumber, this.To, newTo, additionalPrice, true, this.Site, tariff); //edit this change id and tarrif id 
         }
 
         private void EnsureExtendable()

@@ -21,10 +21,13 @@ namespace ParkingManagementSystem.Models
         public decimal FirstHour { get; private set; }
         public decimal AdditionalHour { get; private set; }
 
-        public decimal Calculate(TimeOnly from, TimeOnly to)
+        public decimal Calculate(TimeOnly from, TimeOnly to,bool isExtend) //add isExtend 
         {
 
             var totalHour = (to - from).TotalHours;
+
+            if (!isExtend)
+            {
 
             if (totalHour <= 1)
             {
@@ -33,6 +36,9 @@ namespace ParkingManagementSystem.Models
 
             decimal additionalHour = (decimal)totalHour - 1;
             return FirstHour + (additionalHour * AdditionalHour);
+            }
+
+            return AdditionalHour * (decimal)totalHour;
 
         }
 
