@@ -28,5 +28,7 @@ implement all the above validations when issuing a ticket . (10) // done
 
 6-if the tariff is not defined for the site we should use default tariff amount is 0; (15%) done
 
+7 - implement a new method for extend ticket 
+
 
 10 % clean code and best practices done 

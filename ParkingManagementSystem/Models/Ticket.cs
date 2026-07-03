@@ -9,7 +9,7 @@ namespace ParkingManagementSystem.Models
 {
     internal class Ticket
     {
-        public Ticket(Guid id, string plateNumber, DateTime from, DateTime to, decimal price, bool isExtend, TicketContext ticketContext)
+        public Ticket(Guid id, string plateNumber, DateTime from, DateTime to, decimal price, bool isExtend, Site site, Guid? tariffId)
         {
             Id = id;
             PlateNumber = plateNumber;
@@ -17,7 +17,8 @@ namespace ParkingManagementSystem.Models
             To = to;
             Price = price;
             IsExtend = isExtend;
-            Context = ticketContext;
+            Site = site;
+            TariffId = tariffId;
         }
 
         public Guid Id { get; private set; }
@@ -26,31 +27,24 @@ namespace ParkingManagementSystem.Models
         public DateTime To { get; private set; }
         public decimal Price { get; private set; }
         public bool IsExtend { get; private set; }
-        public TicketContext Context { get; private set; }
+        public Site Site { get; private set; }
+        public Guid? TariffId { get; set; }
 
-        public static Ticket Create(string plateNumber, DateTime from, DateTime to, decimal price, Guid siteId, string lat, string @long, Guid? tariffId)
+        public static Ticket Create(string plateNumber, DateTime from, DateTime to, decimal price, Site site, Guid? tariffId)
         {
-            var ticketContext = new TicketContext
-            {
-                SiteId = siteId,
-                Lat = lat,
-                Long = @long,
-                TariffId = tariffId
-            };
-
-            return new Ticket(Guid.NewGuid(), plateNumber, from, to, price, false, ticketContext);
+            return new Ticket(Guid.NewGuid(), plateNumber, from, to, price, false, site, tariffId);
         }
         public Ticket Extend(DateTime newTo, decimal additionalPrice)
         {
             EnsureExtendable();
 
-            return new Ticket(this.Id, this.PlateNumber, this.To, newTo, additionalPrice, true, this.Context);
+            return new Ticket(this.Id, this.PlateNumber, this.To, newTo, additionalPrice, true, this.Site, this.TariffId);
         }
 
         private void EnsureExtendable()
         {
             if (!IsExtendable())
-                throw new Exception("Sorry, this ticket cannot be extended.");
+                throw new Exception("this ticket cannot be extended.");
         }
 
         /// <summary>
